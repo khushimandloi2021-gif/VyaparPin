@@ -1,0 +1,300 @@
+{% extends 'store/base.html' %}
+{% block content %}
+
+<!-- 3D Pastel Welcome Hero Banner -->
+<div class="clay-card rounded-3xl p-6 sm:p-8 mb-6 relative overflow-hidden"
+     style="background: linear-gradient(125deg, rgba(255,255,255,0.92) 0%, rgba(252,231,243,0.92) 45%, rgba(233,213,255,0.92) 100%);">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
+        <div class="max-w-xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 text-pink-600 text-xs font-extrabold shadow-sm mb-3">
+                🏪 {{ active_shop.name|default:"VyaparPin" }}
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                Welcome back, <span class="text-pink-600">{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username }}{% else %}{{ active_shop.name|default:"Partner" }}{% endif %}!</span> ✨
+            </h1>
+            <p class="text-sm text-slate-600 mt-1.5 font-medium">
+                Manage your business smarter, check item rates by photo, and grow bigger with <strong class="text-purple-700">VyaparPin</strong>.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+                <a href="{% url 'pos_billing' %}" class="px-6 py-3 rounded-full btn-3d-pink text-white font-extrabold text-xs">
+                    Create New Bill →
+                </a>
+                <a href="{% url 'price_finder' %}" class="px-5 py-3 rounded-full bg-white hover:bg-purple-50 text-purple-700 font-extrabold text-xs shadow-md border border-purple-100 transition">
+                    📸 Find Rate by Photo
+                </a>
+            </div>
+        </div>
+
+        <!-- 3D Floating Mini Storefront & Status Card -->
+        <div class="clay-card bg-white/95 rounded-2xl p-4 w-full md:w-72 border border-white">
+            <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold text-purple-700">Live Store Pulse</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">● Online</span>
+            </div>
+            <div class="space-y-2 text-xs font-bold">
+                <div class="flex items-center justify-between p-2 rounded-xl bg-pink-50/80 text-pink-700">
+                    <span>✓ Visual Catalog</span>
+                    <span>Active</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-xl bg-purple-50/80 text-purple-700">
+                    <span>✓ AI Rate & Bill Scan</span>
+                    <span>Ready</span>
+                </div>
+                <div class="flex items-center justify-between p-2 rounded-xl bg-emerald-50/80 text-emerald-700">
+                    <span>✓ WhatsApp Billing</span>
+                    <span>Connected</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Colorful 3D KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="clay-card rounded-3xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-xl icon-3d flex-shrink-0">💰</div>
+        <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase" data-en="Today's Revenue" data-hi="आज की बिक्री">Today's Revenue</p>
+            <h2 class="text-2xl font-extrabold text-slate-900">₹{{ today_sales }}</h2>
+        </div>
+    </div>
+
+    <div class="clay-card rounded-3xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-xl icon-3d flex-shrink-0">📈</div>
+        <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase" data-en="Net Profit Today" data-hi="आज का मुनाफ़ा">Net Profit Today</p>
+            <h2 class="text-2xl font-extrabold text-emerald-600">₹{{ today_profit }}</h2>
+        </div>
+    </div>
+
+    <div class="clay-card rounded-3xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl icon-3d flex-shrink-0">📒</div>
+        <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase" data-en="Pending Credit" data-hi="कुल उधार">Pending Credit</p>
+            <h2 class="text-2xl font-extrabold text-pink-600">₹{{ total_udhaar }}</h2>
+        </div>
+    </div>
+
+    <div class="clay-card rounded-3xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 text-white flex items-center justify-center text-xl icon-3d flex-shrink-0">⚠️</div>
+        <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase" data-en="Low Stock Items" data-hi="कम स्टॉक">Low Stock Items</p>
+            <h2 class="text-2xl font-extrabold text-purple-700">{{ low_stock_products|length }}</h2>
+        </div>
+    </div>
+</div>
+
+<!-- Middle Grid: Recent Invoices + Vibrant Purple AI Scanner Promo Card -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+    <div class="lg:col-span-2 clay-card rounded-3xl p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-extrabold text-slate-900" data-en="Recent Invoices" data-hi="हाल के बिल">Recent Invoices</h3>
+            <a href="{% url 'sales_history' %}" class="text-xs font-extrabold text-pink-600 hover:underline">View All →</a>
+        </div>
+        {% if recent_sales %}
+        <div class="space-y-2.5">
+            {% for sale in recent_sales %}
+            <a href="{% url 'receipt' sale.id %}" class="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 hover:bg-pink-50/70 border border-purple-100/80 transition">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-extrabold text-xs">#{{ sale.id }}</span>
+                    <div>
+                        <p class="font-extrabold text-sm text-slate-900">{{ sale.customer_name }}</p>
+                        <p class="text-[11px] text-slate-400 font-semibold">{{ sale.created_at|date:"d M, h:i A" }}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="font-extrabold text-sm text-slate-900">₹{{ sale.total_amount }}</span>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold {% if sale.payment_mode == 'CREDIT' %}bg-amber-100 text-amber-700{% else %}bg-emerald-100 text-emerald-700{% endif %}">
+                        {{ sale.payment_mode }}
+                    </span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-slate-400 py-8 text-center font-medium">No invoices generated yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Vibrant Purple 3D Scanner Banner Card -->
+    <div class="clay-card rounded-3xl p-6 text-white flex flex-col justify-between relative overflow-hidden"
+         style="background: linear-gradient(145deg, #7c3aed 0%, #9333ea 50%, #db2777 100%);">
+        <div>
+            <span class="px-3 py-1 rounded-full bg-white/20 text-white text-[10px] font-extrabold uppercase tracking-wider">AI Vision Powered</span>
+            <h3 class="text-xl font-extrabold mt-3 leading-snug">Scan Bills & Products in Seconds!</h3>
+            <p class="text-xs text-purple-100 mt-2">Digitize wholesale bills or snap any item photo to instantly check its price & rack.</p>
+        </div>
+
+        <div class="my-4 bg-white/15 backdrop-blur-md rounded-2xl p-3.5 border border-white/25 relative overflow-hidden font-mono text-[11px]">
+            <div class="laser-line absolute left-0 right-0 h-0.5"></div>
+            <div class="flex justify-between"><span>• PVC Pipe 1"</span><span>₹250.00</span></div>
+            <div class="flex justify-between mt-1"><span>• Clutch Wire</span><span>₹120.00</span></div>
+        </div>
+
+        <div class="flex gap-2">
+            <a href="{% url 'ai_scanner' %}" class="flex-1 py-2.5 rounded-xl bg-white text-purple-700 font-extrabold text-xs text-center shadow-md hover:bg-pink-50 transition">
+                Scan Bill
+            </a>
+            <a href="{% url 'price_finder' %}" class="flex-1 py-2.5 rounded-xl bg-slate-900/40 text-white font-extrabold text-xs text-center border border-white/30 hover:bg-slate-900/60 transition">
+                Photo Rate
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 3D PASTEL FEATURE SHOWCASE & PRODUCT ARCHITECTURE SECTION -->
+<!-- ========================================================= -->
+<section class="mt-8 space-y-6">
+
+    <!-- Section Header Banner -->
+    <div class="clay-card rounded-3xl p-6 sm:p-8 relative overflow-hidden"
+         style="background: linear-gradient(125deg, rgba(255,255,255,0.92) 0%, rgba(243,232,255,0.92) 50%, rgba(252,231,243,0.92) 100%);">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <span class="px-3.5 py-1 rounded-full bg-white text-purple-700 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
+                    ✨ VyaparPin Suite Overview
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 tracking-tight"
+                    data-en="Har Saman, Ek Nazar Mein — Smart Retail OS"
+                    data-hi="हर सामान, एक नज़र में — स्मार्ट बिज़नेस सिस्टम">
+                    Har Saman, Ek Nazar Mein — Smart Retail OS
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-2xl font-medium">
+                    Built for modern Indian retail stores — scan any item by photo, digitize wholesale bills with AI, manage visual inventory, and send 1-tap WhatsApp receipts.
+                </p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="{% url 'price_finder' %}" class="px-5 py-3 rounded-full btn-3d-pink text-white font-extrabold text-xs whitespace-nowrap">
+                    📸 Try Photo Rate Finder
+                </a>
+            </div>
+        </div>
+
+        <!-- 3-Step Interactive Workflow Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-purple-200/60">
+            <div class="bg-white/80 rounded-2xl p-4 border border-white flex items-start gap-3 shadow-sm">
+                <span class="w-8 h-8 rounded-xl bg-pink-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">01</span>
+                <div>
+                    <h4 class="font-extrabold text-xs text-slate-900">Snap Product or Bill Photo</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Click any item or supplier parchi directly from your phone camera.</p>
+                </div>
+            </div>
+            <div class="bg-white/80 rounded-2xl p-4 border border-white flex items-start gap-3 shadow-sm">
+                <span class="w-8 h-8 rounded-xl bg-purple-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">02</span>
+                <div>
+                    <h4 class="font-extrabold text-xs text-slate-900">Gemini AI Auto-Extracts Data</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Instantly matches item rate, rack location, or parses 100+ bill items.</p>
+                </div>
+            </div>
+            <div class="bg-white/80 rounded-2xl p-4 border border-white flex items-start gap-3 shadow-sm">
+                <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">03</span>
+                <div>
+                    <h4 class="font-extrabold text-xs text-slate-900">Instant Billing & Stock Sync</h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Auto-updates inventory and shares digital bill or udhaar on WhatsApp.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8-Feature 3D Claymorphism Bento Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <a href="{% url 'price_finder' %}" class="clay-card rounded-3xl p-5 flex flex-col justify-between group">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-purple-600 text-white flex items-center justify-center text-xl icon-3d mb-4">📸</div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-600">Core Feature</span>
+                <h3 class="font-extrabold text-base text-slate-900 mt-0.5">Photo & Name Price Finder</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Staff ya helper bina owner ko disturb kiye kisi bhi saman ki photo kheench kar ya naam likh kar turant <strong>Selling Price, Rack & Stock</strong> dekh sakte hain.
+                </p>
+            </div>
+            <span class="mt-4 text-xs font-extrabold text-pink-600 group-hover:translate-x-1 transition-transform inline-block">Check Rate Now →</span>
+        </a>
+
+        <a href="{% url 'ai_scanner' %}" class="clay-card rounded-3xl p-5 flex flex-col justify-between group">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white flex items-center justify-center text-xl icon-3d mb-4">✨</div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-600">AI Automation</span>
+                <h3 class="font-extrabold text-base text-slate-900 mt-0.5">AI Wholesale Bill Scanner</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Supplier ke printed bill ya haath ki parchi ki photo upload karein — Gemini AI saare items, qty aur rate padh kar <strong>1-click mein stock update</strong> karta hai.
+                </p>
+            </div>
+            <span class="mt-4 text-xs font-extrabold text-blue-600 group-hover:translate-x-1 transition-transform inline-block">Scan Wholesale Bill →</span>
+        </a>
+
+        <a href="{% url 'inventory' %}" class="clay-card rounded-3xl p-5 flex flex-col justify-between group">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl icon-3d mb-4">📌</div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-orange-600">Visual Catalog</span>
+                <h3 class="font-extrabold text-base text-slate-900 mt-0.5">3D Pinterest Inventory</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Boring Excel ki jagah photo cards mein poora stock, rack location, low-stock filter pills, aur <strong>Bulk CSV Import</strong> ke sath manage karein.
+                </p>
+            </div>
+            <span class="mt-4 text-xs font-extrabold text-orange-600 group-hover:translate-x-1 transition-transform inline-block">Open Visual Board →</span>
+        </a>
+
+        <a href="{% url 'pos_billing' %}" class="clay-card rounded-3xl p-5 flex flex-col justify-between group">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center text-xl icon-3d mb-4">🧾</div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-600">Smart Counter</span>
+                <h3 class="font-extrabold text-base text-slate-900 mt-0.5">Fast POS & Auto Stock-Minus</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Cash, UPI ya Credit par bill banate hi inventory se quantity <strong>automatically minus</strong> hoti hai aur instant digital receipt tayar hoti hai.
+                </p>
+            </div>
+            <span class="mt-4 text-xs font-extrabold text-indigo-600 group-hover:translate-x-1 transition-transform inline-block">Create New Bill →</span>
+        </a>
+
+        <a href="{% url 'sales_history' %}" class="clay-card rounded-3xl p-5 flex flex-col justify-between group">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-green-600 text-white flex items-center justify-center text-xl icon-3d mb-4">📲</div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600">Zero API Cost</span>
+                <h3 class="font-extrabold text-base text-slate-900 mt-0.5">1-Tap WhatsApp Receipts</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Bina kisi paid API ke seedha customer ke WhatsApp par formatted digital bill summary aur payment reminder bhejein.
+                </p>
+            </div>
+            <span class="mt-4 text-xs font-extrabold text-emerald-600 group-hover:translate-x-1 transition-transform inline-block">View Invoices →</span>
+        </a>
+
+        <a href="{% url 'parties' %}" class="clay-card rounded-3xl p-5 flex flex-col justify-between group">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 text-white flex items-center justify-center text-xl icon-3d mb-4">📒</div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">Digital Bahi-Khata</span>
+                <h3 class="font-extrabold text-base text-slate-900 mt-0.5">Parties & Udhaar Khata</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Credit par diye gaye saman ka party-wise balance track karein, payment jama hone par entry update karein aur WhatsApp reminder bhejein.
+                </p>
+            </div>
+            <span class="mt-4 text-xs font-extrabold text-rose-600 group-hover:translate-x-1 transition-transform inline-block">Manage Khata →</span>
+        </a>
+
+        <div onclick="document.getElementById('shopModal').classList.remove('hidden')" class="clay-card rounded-3xl p-5 flex flex-col justify-between group cursor-pointer">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 text-white flex items-center justify-center text-xl icon-3d mb-4">🏪</div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-purple-600">Multi-Business</span>
+                <h3 class="font-extrabold text-base text-slate-900 mt-0.5">Multi-Store Switcher</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Ek hi login se multiple dukano ka alag-alag stock, billing aur profit 1-click mein switch karein.
+                </p>
+            </div>
+            <span class="mt-4 text-xs font-extrabold text-purple-600 group-hover:translate-x-1 transition-transform inline-block">+ Add Another Store →</span>
+        </div>
+
+        <div onclick="setLang(localStorage.getItem('vp_lang') === 'hi' ? 'en' : 'hi')" class="clay-card rounded-3xl p-5 flex flex-col justify-between group cursor-pointer">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center text-xl icon-3d mb-4">🌐</div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-600">Owner & Staff Access</span>
+                <h3 class="font-extrabold text-base text-slate-900 mt-0.5">Bilingual EN / हिंदी + Roles</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    Owner aur Staff ke alag accounts, dynamic profile header, aur ek click mein poori website ko <strong>English ya हिंदी</strong> mein badalne ki suvidha.
+                </p>
+            </div>
+            <span class="mt-4 text-xs font-extrabold text-slate-800 group-hover:translate-x-1 transition-transform inline-block">Switch EN / हिंदी Now →</span>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'store/base.html' %}
+{% block content %}
+
+<div class="mb-6">
+    <h1 class="text-2xl font-extrabold text-slate-900" data-en="AI Bill & Stock Scanner" data-hi="AI बिल और स्टॉक स्कैनर">AI Bill & Stock Scanner</h1>
+    <p class="text-sm text-slate-500">Upload any wholesale bill photo — Gemini AI will read items and auto-update your stock.</p>
+</div>
+
+{% if error_msg %}
+<div class="mb-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold">{{ error_msg }}</div>
+{% endif %}
+
+{% if success_msg %}
+<div class="mb-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-semibold">{{ success_msg }}</div>
+{% endif %}
+
+<!-- Upload Card -->
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 mb-6">
+    <form method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-center gap-4">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="scan">
+        <input type="file" name="bill_image" accept="image/*" required
+            class="flex-1 w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100">
+        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-rose-600 text-white font-bold text-sm transition">
+            ✨ Scan with Gemini AI
+        </button>
+    </form>
+</div>
+
+<!-- Extracted Items Preview & Confirm -->
+{% if extracted_items %}
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+    <h2 class="font-extrabold text-lg text-slate-900 mb-4">Review Scanned Items (Editable)</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left mb-5">
+                <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b">
+                    <tr>
+                        <th class="px-3 py-2.5">Product Name</th>
+                        <th class="px-3 py-2.5 w-24">Qty</th>
+                        <th class="px-3 py-2.5 w-32">Cost Price (₹)</th>
+                        <th class="px-3 py-2.5 w-32">Selling Price (₹)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in extracted_items %}
+                    <tr>
+                        <td class="p-2"><input type="text" name="name" value="{{ item.name }}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-semibold"></td>
+                        <td class="p-2"><input type="number" name="quantity" value="{{ item.quantity|default:1 }}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm"></td>
+                        <td class="p-2"><input type="number" step="0.01" name="cost_price" value="{{ item.cost_price|default:0 }}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm"></td>
+                        <td class="p-2"><input type="number" step="0.01" name="selling_price" value="{{ item.selling_price|default:0 }}" class="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-sm"></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+            ✅ Confirm & Add All to Inventory
+        </button>
+    </form>
+</div>
+{% endif %}
+
+{% endblock %}

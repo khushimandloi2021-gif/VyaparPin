@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice #{{ sale.id }} — {{ sale.shop.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>@media print { .no-print { display: none; } }</style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white max-w-md w-full rounded-3xl shadow-lg border border-slate-200 p-6">
+        <div class="text-center border-b border-dashed border-slate-300 pb-4">
+            <h1 class="text-xl font-extrabold text-slate-900">{{ sale.shop.name }}</h1>
+            {% if sale.shop.address %}<p class="text-xs text-slate-500">{{ sale.shop.address }}</p>{% endif %}
+            {% if sale.shop.gst_number %}<p class="text-[11px] font-bold text-slate-600 mt-0.5">GSTIN: {{ sale.shop.gst_number }}</p>{% endif %}
+            <p class="text-xs font-bold text-rose-600 mt-2">Invoice #{{ sale.id }} • {{ sale.payment_mode }}</p>
+        </div>
+
+        <div class="flex justify-between text-xs text-slate-600 py-3 border-b border-slate-100">
+            <span><strong>Customer:</strong> {{ sale.customer_name }}</span>
+            <span>{{ sale.created_at|date:"d M Y, h:i A" }}</span>
+        </div>
+
+        <table class="w-full text-sm my-4">
+            <thead>
+                <tr class="text-left text-xs text-slate-400 border-b border-slate-200">
+                    <th class="pb-2">Item</th>
+                    <th class="pb-2 text-center">Qty</th>
+                    <th class="pb-2 text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in sale.items.all %}
+                <tr class="border-b border-slate-100">
+                    <td class="py-2 font-semibold text-slate-800">{{ item.product_name }}</td>
+                    <td class="py-2 text-center">{{ item.quantity }}</td>
+                    <td class="py-2 text-right font-semibold">₹{{ item.line_total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="text-xs text-slate-600 space-y-1 mb-3">
+            {% if sale.discount > 0 %}<div class="flex justify-between"><span>Discount:</span><span>- ₹{{ sale.discount }}</span></div>{% endif %}
+            {% if sale.gst_percent > 0 %}<div class="flex justify-between"><span>GST ({{ sale.gst_percent }}%):</span><span>Included</span></div>{% endif %}
+        </div>
+
+        <div class="flex justify-between items-center bg-slate-900 text-white px-4 py-3 rounded-2xl">
+            <span class="text-sm font-medium">{% if sale.payment_mode == 'CREDIT' %}Udhaar (Due){% else %}Total Paid{% endif %}</span>
+            <span class="text-xl font-extrabold">₹{{ sale.total_amount }}</span>
+        </div>
+
+        <div class="no-print mt-5 space-y-2.5">
+            <button onclick="shareWhatsApp()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition">
+                📲 Share Bill on WhatsApp {% if sale.customer_phone %}({{ sale.customer_phone }}){% else %}(Select Contact){% endif %}
+            </button>
+            <div class="flex gap-2.5">
+                <button onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">🖨️ Print</button>
+                <a href="{% url 'dashboard' %}" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm text-center">← Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function shareWhatsApp() {
+            const items = [
+                {% for item in sale.items.all %}`• {{ item.product_name|escapejs }} × {{ item.quantity }} = ₹{{ item.line_total }}`,{% endfor %}
+            ].join('\n');
+            const status = "{{ sale.payment_mode }}" === "CREDIT" ? "⚠️ Status: *UDHAAR (Credit Due)*" : "✅ Status: *PAID ({{ sale.payment_mode }})*";
+            const msg = `*{{ sale.shop.name|escapejs }}*\nInvoice #{{ sale.id }}\nCustomer: {{ sale.customer_name|escapejs }}\n\n${items}\n\n*Total: ₹{{ sale.total_amount }}*\n${status}\n\nThank you!`;
+            const phone = "{{ sale.customer_phone }}".replace(/\D/g, '');
+            const url = phone
+                ? `https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(msg)}`
+                : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>

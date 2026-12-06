@@ -1,0 +1,67 @@
+{% extends 'store/base.html' %}
+{% block content %}
+
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl font-extrabold text-slate-900" data-en="Parties & Credit (Udhaar)" data-hi="पार्टी / उधार खाता">Parties & Credit (Udhaar)</h1>
+        <p class="text-sm text-slate-500">Total Receivable: <strong class="text-rose-600">₹{{ total_due }}</strong></p>
+    </div>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+            <tr>
+                <th class="px-5 py-3.5">Customer Name</th>
+                <th class="px-5 py-3.5">Phone</th>
+                <th class="px-5 py-3.5">Pending Udhaar</th>
+                <th class="px-5 py-3.5 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for party in parties %}
+            <tr class="hover:bg-slate-50/70">
+                <td class="px-5 py-4 font-bold text-slate-900">{{ party.name }}</td>
+                <td class="px-5 py-4 text-slate-500">{{ party.phone|default:"—" }}</td>
+                <td class="px-5 py-4 font-extrabold {% if party.balance_due > 0 %}text-rose-600{% else %}text-emerald-600{% endif %}">
+                    ₹{{ party.balance_due }}
+                </td>
+                <td class="px-5 py-4 text-right flex items-center justify-end gap-2">
+                    {% if party.balance_due > 0 %}
+                    <!-- Collect Payment Form -->
+                    <form method="POST" action="{% url 'collect_payment' party.id %}" class="inline-flex items-center gap-1">
+                        {% csrf_token %}
+                        <input type="number" step="0.01" name="amount" placeholder="₹ Recd" required class="w-20 px-2 py-1 rounded-lg border border-slate-200 text-xs">
+                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-emerald-600">✓ Paid</button>
+                    </form>
+                    <!-- WhatsApp Reminder Button -->
+                    <button onclick="sendReminder('{{ party.name|escapejs }}', '{{ party.phone }}', '{{ party.balance_due }}', '{{ active_shop.name|escapejs }}')"
+                        class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">
+                        📲 WhatsApp
+                    </button>
+                    {% else %}
+                    <span class="text-xs font-bold text-emerald-600">Settled ✓</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">No parties yet. Create a Credit bill in POS to track udhaar.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function sendReminder(name, phone, due, shopName) {
+        const msg = `Namaste ${name} ji,\n\n*${shopName}* par aapka *₹${due}* ka balance due (udhaar) hai.\nKripya samay par payment kar dein.\n\nDhanyawad!`;
+        const cleanPhone = phone.replace(/\D/g, '');
+        const url = cleanPhone
+            ? `https://wa.me/91${cleanPhone.slice(-10)}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    }
+</script>
+{% endblock %}

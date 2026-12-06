@@ -1,0 +1,41 @@
+{% extends 'store/base.html' %}
+{% block content %}
+
+<h1 class="text-2xl font-extrabold text-slate-900 mb-6" data-en="Sales Invoices" data-hi="बिक्री इतिहास">Sales Invoices</h1>
+
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+            <tr>
+                <th class="px-5 py-3.5">Bill #</th>
+                <th class="px-5 py-3.5">Customer</th>
+                <th class="px-5 py-3.5">Mode</th>
+                <th class="px-5 py-3.5">Date</th>
+                <th class="px-5 py-3.5">Total</th>
+                <th class="px-5 py-3.5 text-right">Invoice</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            {% for sale in sales %}
+            <tr class="hover:bg-slate-50/70">
+                <td class="px-5 py-3.5 font-bold">#{{ sale.id }}</td>
+                <td class="px-5 py-3.5 font-semibold">{{ sale.customer_name }}</td>
+                <td class="px-5 py-3.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {% if sale.payment_mode == 'CREDIT' %}bg-rose-50 text-rose-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+                        {{ sale.payment_mode }}
+                    </span>
+                </td>
+                <td class="px-5 py-3.5 text-slate-500 text-xs">{{ sale.created_at|date:"d M Y, h:i A" }}</td>
+                <td class="px-5 py-3.5 font-extrabold">₹{{ sale.total_amount }}</td>
+                <td class="px-5 py-3.5 text-right">
+                    <a href="{% url 'receipt' sale.id %}" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-rose-600">View / Share</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">No sales invoices found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
