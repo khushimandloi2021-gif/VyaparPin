@@ -12,6 +12,7 @@ from google.genai import types
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 
+
 def get_shop_context(request):
     shops = Shop.objects.all()
     shop_id = request.GET.get('shop') or request.session.get('active_shop_id')
@@ -115,7 +116,6 @@ def pos_billing(request):
             total_amount = after_discount + gst_amount
             amount_paid = Decimal('0.00') if payment_mode == 'CREDIT' else total_amount
 
-            # Party (Customer) create ya update karo agar phone ya Credit hai
             party = None
             if customer_phone or payment_mode == 'CREDIT':
                 party, _ = Party.objects.get_or_create(
@@ -280,6 +280,7 @@ def bulk_upload(request):
                     )
     return redirect('inventory')
 
+
 def ai_scanner(request):
     shops, active_shop = get_shop_context(request)
     extracted_items = []
@@ -289,7 +290,6 @@ def ai_scanner(request):
     if request.method == 'POST' and active_shop:
         action = request.POST.get('action')
 
-        # 1. Bill Photo Scan karna (Gemini AI)
         if action == 'scan' and request.FILES.get('bill_image'):
             api_key = getattr(settings, 'GEMINI_API_KEY', '')
             if not api_key or api_key == 'YAHAN_APNI_KEY_PASTE_KARO':
@@ -309,7 +309,7 @@ def ai_scanner(request):
                     )
 
                     response = client.models.generate_content(
-                        model='gemini-2.5-flash',
+                        model='gemini-3.5-flash-lite',
                         contents=[
                             types.Part.from_bytes(data=img_bytes, mime_type=img_file.content_type),
                             prompt,
@@ -323,7 +323,6 @@ def ai_scanner(request):
                 except Exception as e:
                     error_msg = f"AI Scan failed: {str(e)}"
 
-        # 2. Scanned Items ko Inventory mein Save/Update karna
         elif action == 'save':
             names = request.POST.getlist('name')
             qtys = request.POST.getlist('quantity')
@@ -369,6 +368,8 @@ def ai_scanner(request):
         'success_msg': success_msg,
     }
     return render(request, 'store/ai_scanner.html', context)
+
+
 def price_finder(request):
     shops, active_shop = get_shop_context(request)
     matched_products = []
@@ -379,7 +380,6 @@ def price_finder(request):
         all_products = list(Product.objects.filter(shop=active_shop))
 
         if request.method == 'POST':
-            # 1. Photo se Price, Rack & Stock dhundhna (Gemini AI)
             if request.FILES.get('product_image'):
                 api_key = getattr(settings, 'GEMINI_API_KEY', '')
                 if not api_key or api_key == 'YAHAN_APNI_KEY_PASTE_KARO':
@@ -404,7 +404,7 @@ def price_finder(request):
                         )
 
                         response = client.models.generate_content(
-                            model='gemini-2.5-flash',
+                            model='gemini-3.5-flash-lite',
                             contents=[
                                 types.Part.from_bytes(data=img_bytes, mime_type=img_file.content_type),
                                 prompt,
@@ -427,7 +427,6 @@ def price_finder(request):
                     except Exception as e:
                         error_msg = f"Photo scan failed: {str(e)}"
 
-            # 2. Product Name se Price, Rack & Stock dhundhna
             elif request.POST.get('search_name'):
                 detected_label = request.POST.get('search_name', '').strip()
                 matched_products = [
@@ -444,6 +443,8 @@ def price_finder(request):
         'error_msg': error_msg,
     }
     return render(request, 'store/price_finder.html', context)
+
+
 def user_login(request):
     error = None
     if request.method == 'POST':
